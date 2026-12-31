@@ -241,14 +241,16 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
 /* ===================== config & server API ===================== */
 const APP_VERSION = 'v4.0 Pure';
 const CFG0 = window.SB_CONFIG || {};
-const cfg = () => ({ url: CFG0.API_URL || localStorage.getItem('sb_url') || '', key: localStorage.getItem('sb_key') || '', user: localStorage.getItem('sb_user') || 'Me' });
+const cfg = () => ({ url: CFG0.API_URL || localStorage.getItem('sb_url') || '', pub: CFG0.ANON_KEY || '', key: localStorage.getItem('sb_key') || '', user: localStorage.getItem('sb_user') || 'Me' });
 async function run(fn, ...args){
   const c = cfg();
   if(!c.url || !c.key){ show('setup'); throw new Error('Hindi pa naka-connect.'); }
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 90000);
+  const hdrs = { 'Content-Type':'application/json' };
+  if(c.pub){ hdrs['apikey'] = c.pub; hdrs['Authorization'] = 'Bearer ' + c.pub; }
   let txt;
   try {
-    const res = await fetch(c.url, { method:'POST', headers:{ 'Content-Type':'application/json' },
+    const res = await fetch(c.url, { method:'POST', headers: hdrs,
       body: JSON.stringify({ key:c.key, user:c.user, fn:fn, args:args }), signal: ctl.signal });
     txt = await res.text();
   } catch(e){
