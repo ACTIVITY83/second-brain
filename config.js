@@ -5,5 +5,5 @@
  * HUWAG ilagay dito ang PIN o ang Gemini API key.
  */
 window.SB_CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/AKfycbzSBw7WS6kfShLTRL2APHfdP5dlgoqzviUns1EcdCSlirbNGdYwm-8TUMO3AZowh-Z9Bw/exec'
+  API_URL: 'https://script.google.com/macros/s/AKfycbxqTB9JW4N1wEl8SWzYM06A-FfIBoNVtRUsD1upjG0-1UAJmvEDp5-_ESj-AVvtfnDvQA/exec'
 };
