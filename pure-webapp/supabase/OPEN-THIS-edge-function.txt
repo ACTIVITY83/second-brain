@@ -232,6 +232,78 @@ async function buildCard(id: string, original: string, ai: any, meta: { source: 
   };
 }
 
+/* ================================ CALENDAR (.ics parser) ================================ */
+
+function unescapeIcs(s: string) {
+  return String(s || '').replace(/\\n/gi, '\n').replace(/\\,/g, ',').replace(/\\;/g, ';').replace(/\\\\/g, '\\').trim();
+}
+
+function parseIcsDate(raw: string): { date: string; time: string; allDay: boolean } {
+  const val = String(raw || '').trim();
+  // YYYYMMDD
+  if (/^\d{8}$/.test(val)) {
+    return { date: `${val.slice(0, 4)}-${val.slice(4, 6)}-${val.slice(6, 8)}`, time: '', allDay: true };
+  }
+  // YYYYMMDDTHHMMSSZ or local
+  const m = val.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z)?$/);
+  if (m) {
+    if (m[7] === 'Z') {
+      const d = new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}Z`);
+      const ymd = d.toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' });
+      const hm = d.toLocaleTimeString('en-GB', { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit', hour12: false });
+      return { date: ymd, time: hm, allDay: false };
+    }
+    return { date: `${m[1]}-${m[2]}-${m[3]}`, time: `${m[4]}:${m[5]}`, allDay: false };
+  }
+  return { date: '', time: '', allDay: true };
+}
+
+function parseIcsEvents(icsText: string) {
+  const unfolded = String(icsText || '').replace(/\r\n/g, '\n').replace(/\n[ \t]/g, '');
+  const blocks = unfolded.split('BEGIN:VEVENT').slice(1);
+  const minDate = addDays(manilaNow().ymd, -45);
+  const maxDate = addDays(manilaNow().ymd, 180);
+  const events: any[] = [];
+  for (const b of blocks) {
+    const endIdx = b.indexOf('END:VEVENT');
+    const body = endIdx >= 0 ? b.slice(0, endIdx) : b;
+    let summary = '', dtStart = '', dtEnd = '', location = '', status = '';
+    for (const line of body.split('\n')) {
+      const colon = line.indexOf(':');
+      if (colon < 0) continue;
+      const key = line.slice(0, colon).split(';')[0].toUpperCase();
+      const val = line.slice(colon + 1);
+      if (key === 'SUMMARY') summary = unescapeIcs(val);
+      else if (key === 'DTSTART') dtStart = val;
+      else if (key === 'DTEND') dtEnd = val;
+      else if (key === 'LOCATION') location = unescapeIcs(val);
+      else if (key === 'STATUS') status = val.trim().toUpperCase();
+    }
+    if (status === 'CANCELLED') continue;
+    const st = parseIcsDate(dtStart);
+    if (!st.date || st.date < minDate || st.date > maxDate) continue;
+    const en = parseIcsDate(dtEnd);
+    events.push({
+      title: summary || '(Walang pamagat)',
+      date: st.date,
+      time: st.time,
+      endTime: en.time && en.date === st.date ? en.time : '',
+      allDay: st.allDay,
+      location
+    });
+  }
+  events.sort((a, b) => (a.date + (a.time || '00:00')).localeCompare(b.date + (b.time || '00:00')));
+  return events.slice(0, 400);
+}
+
+async function readCalConfig(): Promise<{ activeUrl: string; list: { label: string; url: string }[] }> {
+  const { data } = await db.from('sb_settings').select('value').eq('key', 'calendar_config').maybeSingle();
+  if (data?.value) {
+    try { return JSON.parse(data.value); } catch {}
+  }
+  return { activeUrl: '', list: [] };
+}
+
 /* ================================ ACTIONS ================================ */
 
 const ACTIONS: Record<string, (args: any[], user: string) => Promise<any>> = {
@@ -244,6 +316,44 @@ const ACTIONS: Record<string, (args: any[], user: string) => Promise<any>> = {
     if (p.length < 4 || p.length > 20) throw new Error('Ang PIN ay dapat 4 hanggang 20 characters.');
     await db.from('sb_settings').upsert({ key: 'app_pin', value: p });
     return { ok: true };
+  },
+
+  async saveCalendar([rawUrl, rawLabel, removeUrl]) {
+    const cfg = await readCalConfig();
+    if (removeUrl) {
+      cfg.list = (cfg.list || []).filter(x => x.url !== removeUrl);
+      if (cfg.activeUrl === removeUrl) cfg.activeUrl = cfg.list[0]?.url || '';
+    } else {
+      const url = String(rawUrl || '').trim();
+      cfg.activeUrl = url;
+      if (url) {
+        const label = String(rawLabel || '').trim() || ('Calendar ' + ((cfg.list?.length || 0) + 1));
+        const idx = (cfg.list || []).findIndex(x => x.url === url);
+        if (idx >= 0) { if (rawLabel) cfg.list[idx].label = label; }
+        else cfg.list = [{ label, url }, ...(cfg.list || [])].slice(0, 10);
+      }
+    }
+    await db.from('sb_settings').upsert({ key: 'calendar_config', value: JSON.stringify(cfg) });
+    return cfg;
+  },
+
+  async getCalendar([overrideUrl]) {
+    const cfg = await readCalConfig();
+    const url = String(overrideUrl || cfg.activeUrl || '').trim();
+    let events: any[] = [], isIcs = false, icsError = '';
+    if (url && (/\.ics(\?|$)/i.test(url) || /\/ical\//i.test(url))) {
+      isIcs = true;
+      try {
+        const res = await fetch(url, { headers: { 'User-Agent': 'SecondBrain/4.1' } });
+        if (!res.ok) throw new Error('HTTP ' + res.status + ' — siguraduhing Secret iCal address o Public iCal ang URL.');
+        const txt = await res.text();
+        if (!txt.includes('BEGIN:VCALENDAR')) throw new Error('Hindi valid na .ics calendar feed ang URL.');
+        events = parseIcsEvents(txt);
+      } catch (e: any) {
+        icsError = e.message || String(e);
+      }
+    }
+    return { ...cfg, activeUrl: url, isIcs, events, icsError };
   },
 
   async getDashboard() {

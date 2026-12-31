@@ -1,9 +1,8 @@
 /*
- * SECOND BRAIN — settings ng app.
- *
- * Naka-built-in na ang Apps Script Web App URL mo para HINDI na kailangang i-type sa phone!
- * HUWAG ilagay dito ang PIN o ang Gemini API key.
+ * SECOND BRAIN v4 (Pure Web App — Supabase Edition)
+ * Naka-built-in na ang Supabase Edge Function URL at Publishable Key mo!
  */
 window.SB_CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/AKfycbxqTB9JW4N1wEl8SWzYM06A-FfIBoNVtRUsD1upjG0-1UAJmvEDp5-_ESj-AVvtfnDvQA/exec'
+  API_URL: 'https://awivpaeymtqwuzofcnxi.supabase.co/functions/v1/second-brain',
+  ANON_KEY: 'sb_publishable_VZhbT-UYiNhqmtkRYkKILw_Cg-9tdic'
 };

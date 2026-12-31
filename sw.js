@@ -1,5 +1,5 @@
 /* SECOND BRAIN service worker: mabilis na pagbukas, offline screen, at Android "Share" */
-const VERSION = 'sb-v3.2';
+const VERSION = 'sb-v4.2-pure';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './config.js',
                './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 

@@ -36,8 +36,8 @@
   main { position:relative; z-index:1; max-width:820px; margin:0 auto; padding:0 16px calc(118px + env(safe-area-inset-bottom)); }
   .top { position:relative; z-index:1; display:flex; align-items:center; gap:10px; padding:calc(14px + env(safe-area-inset-top)) 18px 2px;
     font-size:11.5px; font-weight:700; letter-spacing:.3em; color:var(--mute); }
-  .logo { width:22px; height:22px; border-radius:7px; background:var(--grad2); box-shadow:0 0 14px rgba(34,211,238,.4); position:relative; flex:none; }
-  .logo::after { content:""; position:absolute; inset:6px; border-radius:3px; background:var(--bg); }
+  .logo { width:30px; height:30px; border-radius:9px; background:var(--grad2); box-shadow:0 0 14px rgba(34,211,238,.45); position:relative; flex:none; display:grid; place-items:center; padding:2px; overflow:hidden; }
+  .logo img { width:100%; height:100%; object-fit:contain; border-radius:7px; background:rgba(6,10,19,.55); display:block; }
   .top .clock { margin-left:auto; letter-spacing:.12em; color:var(--cy); }
   .top .dot { width:7px; height:7px; border-radius:50%; background:var(--ok); box-shadow:0 0 8px var(--ok); }
   .top .dot.off { background:var(--bad); box-shadow:0 0 8px var(--bad); }
@@ -168,17 +168,31 @@
   @keyframes pulse { 50% { opacity:.45; } }
 
   nav { position:fixed; left:0; right:0; bottom:0; z-index:5; display:flex; justify-content:space-around; align-items:center;
-    background:#080d18; border-top:1px solid var(--line2); padding:6px 4px calc(8px + env(safe-area-inset-bottom)); }
+    background:#080d18; border-top:1px solid var(--line2); padding:6px 2px calc(8px + env(safe-area-inset-bottom)); }
   nav::before { content:""; position:absolute; top:-1px; left:18%; right:18%; height:1px; background:var(--grad2); }
-  nav button { background:none; border:0; color:var(--mute); font-size:10.5px; font-weight:600; letter-spacing:.04em; padding:6px 2px; min-height:0;
-    flex-direction:column; gap:3px; border-radius:12px; flex:1; max-width:90px; }
-  nav .ic { width:24px; height:24px; stroke-width:1.8; }
+  nav button { background:none; border:0; color:var(--mute); font-size:10px; font-weight:600; letter-spacing:.02em; padding:5px 1px; min-height:0;
+    flex-direction:column; gap:3px; border-radius:12px; flex:1; max-width:86px; }
+  nav .ic { width:22px; height:22px; stroke-width:1.8; }
   nav button.on { color:var(--cy); }
   nav button.on .ic { filter:drop-shadow(0 0 6px rgba(34,211,238,.6)); }
-  nav button.plus .i { background:var(--grad); color:#03101e; width:58px; height:58px; border-radius:18px; display:grid; place-content:center;
-    margin-top:-26px; box-shadow:0 8px 22px rgba(34,211,238,.35); border:4px solid var(--bg); }
-  nav button.plus .ic { width:28px; height:28px; stroke-width:2.6; }
+  nav button.plus .i { background:var(--grad); color:#03101e; width:52px; height:52px; border-radius:16px; display:grid; place-content:center;
+    margin-top:-22px; box-shadow:0 8px 22px rgba(34,211,238,.35); border:4px solid var(--bg); }
+  nav button.plus .ic { width:26px; height:26px; stroke-width:2.6; }
   nav button.plus.on .ic { filter:none; }
+  /* Calendar view */
+  .cal-frame-wrap { border:1px solid var(--line2); border-radius:var(--r); overflow:hidden; background:#0b1120; box-shadow:0 10px 30px rgba(0,0,0,.35); }
+  .cal-frame { display:block; width:100%; height:68vh; min-height:460px; border:0; background:#fff; }
+  .cal-frame.dark { filter:invert(.92) hue-rotate(180deg) contrast(.96) saturate(1.1); }
+  .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-top:8px; }
+  .cal-dow { text-align:center; font:700 10px var(--mono); color:var(--mute); padding:4px 0; }
+  .cal-day { min-height:54px; border-radius:11px; border:1px solid var(--line); background:var(--card); padding:5px 4px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:space-between; }
+  .cal-day.dim { opacity:.32; }
+  .cal-day.today { border-color:var(--cy); box-shadow:inset 0 0 0 1px rgba(34,211,238,.35); }
+  .cal-day.sel { background:var(--pri-soft); border-color:var(--pri); }
+  .cal-day .dn { font:700 12.5px var(--mono); }
+  .cal-dots { display:flex; gap:3px; flex-wrap:wrap; justify-content:center; }
+  .cal-dot { width:6px; height:6px; border-radius:50%; background:var(--cy); }
+  .cal-dot.task { background:var(--vi); }
   .bar { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
   .bar button { flex:1; }
   #toast { position:fixed; left:50%; bottom:calc(100px + env(safe-area-inset-bottom)); transform:translate(-50%,10px); background:#14203a; color:var(--ink);
@@ -197,7 +211,7 @@
   @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
   @media (min-width: 900px) {
     .top { padding-left:120px; }
-    nav { top:0; right:auto; width:96px; flex-direction:column; justify-content:flex-start; border-top:0; border-right:1px solid var(--line2); padding-top:70px; gap:14px; }
+    nav { top:0; right:auto; width:96px; flex-direction:column; justify-content:flex-start; border-top:0; border-right:1px solid var(--line2); padding-top:62px; gap:10px; }
     nav::before { display:none; }
     nav button { flex:none; width:80px; }
     nav button.plus .i { margin-top:0; border:0; }
@@ -209,20 +223,22 @@
 </style>
 </head>
 <body>
-<header class="top"><span class="logo"></span>SECOND BRAIN<span class="clock mono" id="clock"></span><span class="dot" id="netdot" title="Online"></span><button class="gear" onclick="openSettings()" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header class="top"><span class="logo"><img src="https://i.imgur.com/7fUMitY.png" referrerpolicy="no-referrer" alt="MMSC" onerror="this.onerror=null;this.src='icons/icon-192.png'"></span>SECOND BRAIN<span class="clock mono" id="clock"></span><span class="dot" id="netdot" title="Online"></span><button class="gear" onclick="openSettings()" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main>
   <section id="v-setup" class="hidden"></section>
   <section id="v-today"></section>
   <section id="v-waiting" class="hidden"></section>
   <section id="v-capture" class="hidden"></section>
+  <section id="v-calendar" class="hidden"></section>
   <section id="v-notes" class="hidden"></section>
   <section id="v-ask" class="hidden"></section>
 </main>
 
 <nav>
-  <button data-v="today" class="on"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M8 14h3"/></svg>Today</button>
+  <button data-v="today" class="on"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>Today</button>
   <button data-v="waiting"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6 1.6 0 3 .3 4.1.9"/><circle cx="18" cy="17" r="4"/><path d="M18 15.3V17l1.2.8"/></svg>Waiting</button>
   <button data-v="capture" class="plus"><span class="i"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Capture</button>
+  <button data-v="calendar"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/><circle cx="8.5" cy="13.5" r="1"/><circle cx="12" cy="13.5" r="1"/><circle cx="15.5" cy="13.5" r="1"/><circle cx="8.5" cy="17" r="1"/><circle cx="12" cy="17" r="1"/></svg>Calendar</button>
   <button data-v="notes"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg>Notes</button>
   <button data-v="ask"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 10h6M9 13.5h4"/></svg>Ask</button>
 </nav>
@@ -239,7 +255,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ===================== config & server API ===================== */
-const APP_VERSION = 'v4.0 Pure';
+const APP_VERSION = 'v4.2 Pure';
 const CFG0 = window.SB_CONFIG || {};
 const cfg = () => ({ url: CFG0.API_URL || localStorage.getItem('sb_url') || '', pub: CFG0.ANON_KEY || '', key: localStorage.getItem('sb_key') || '', user: localStorage.getItem('sb_user') || 'Me' });
 async function run(fn, ...args){
@@ -318,7 +334,7 @@ function show(v){
   $('#v-' + v).classList.remove('hidden');
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   window.scrollTo(0,0);
-  ({ setup:renderSetup, today:loadToday, waiting:loadWaiting, capture:renderCapture, notes:loadNotes, ask:renderAsk })[v]();
+  ({ setup:renderSetup, today:loadToday, waiting:loadWaiting, capture:renderCapture, calendar:loadCalendar, notes:loadNotes, ask:renderAsk })[v]();
 }
 function jump(id){ const el = document.getElementById(id); el && el.scrollIntoView({ behavior:'smooth', block:'start' }); }
 
@@ -410,10 +426,6 @@ function renderCapture(){
       <canvas id="wave" class="wave hidden"></canvas>
       <div class="timer mono hidden" id="timer">00:00</div>
       <div class="scan hidden" id="scan"><i></i></div>
-    </div>
-    <div class="tools">
-      <button class="small" onclick="pickAudio()">${ICON.upload} Upload audio</button>
-      <button class="small" id="dictBtn" onclick="toggleDictate()">${ICON.type} Live Dictate</button>
     </div>
     <label>O i-type</label>
     <textarea id="capText" placeholder="Hal: Assigned Ana to inspect all classrooms by Friday."></textarea>
@@ -846,7 +858,17 @@ async function connect(rawKey){
 }
 function openSettings(){
   const c = cfg(), lang = localStorage.getItem('sb_lang') || 'fil-PH';
+  const cal = getLocalCal();
   modal(`<h2 style="margin-top:0">Settings</h2>
+    <label>Google Calendar URL (Kahit Anong Account)</label>
+    <input type="text" id="calLabelIn" placeholder="Pangalan ng account (hal. Personal / School / Asawa)" style="margin-bottom:6px">
+    <div class="row">
+      <input type="url" id="calUrlIn" value="${esc(cal.activeUrl || '')}" placeholder="I-paste ang Google Calendar URL, .ics, o Gmail…" class="grow" onkeydown="if(event.key==='Enter')runCalendarFromSettings()">
+      <button class="primary small" id="calRunBtn" onclick="runCalendarFromSettings()">▶ RUN</button>
+    </div>
+    <div class="meta">Puwede ang Public Embed URL, Secret <b>.ics</b> URL (gagana kahit private at papalit-palit ng account), o Gmail address.</div>
+    ${cal.list && cal.list.length ? `<div class="chips" style="margin-top:8px">${cal.list.map((it, idx) =>
+      `<button class="chip ${it.url===cal.activeUrl?'on':''}" onclick="switchSavedCal(${idx}, true)">📅 ${esc(it.label)}</button>`).join('')}</div>` : ''}
     <label>Pangalan sa device na ito (hal. Jimmy / Milca)</label>
     <input type="text" value="${esc(c.user || 'Me')}" oninput="localStorage.setItem('sb_user', this.value.trim()||'Me')" placeholder="Pangalan mo">
     <label>I-share sa Asawa (1-Tap Magic Link)</label>
@@ -857,12 +879,237 @@ function openSettings(){
       <input type="text" id="newPinIn" inputmode="numeric" maxlength="20" placeholder="Bagong 4-digit PIN (hal. 2580)" class="grow">
       <button class="small" onclick="saveNewPin()">Save PIN</button>
     </div>
-    <label>Dictation language</label>
-    <select onchange="localStorage.setItem('sb_lang', this.value)">${opt(['fil-PH','en-PH','en-US'], lang, {'fil-PH':'Filipino / Taglish','en-PH':'English (Philippines)','en-US':'English (US)'})}</select>
     ${installEvt && !isStandalone() ? `<div class="bar"><button class="primary" onclick="doInstall()">📲 I-install sa home screen</button></div>` : ''}
     <div class="bar"><button class="small" onclick="location.reload()">↻ Reload app</button><button class="danger small" onclick="disconnect()">Lock / Logout</button></div>
     <div class="meta mono" style="margin-top:12px">SECOND BRAIN ${APP_VERSION}</div>
     <div class="bar"><button class="ghost" onclick="closeModal()">Close</button></div>`);
+}
+
+/* ===================== GOOGLE CALENDAR (Multi-Account Switchable) ===================== */
+const CAL = { data: null, mode: localStorage.getItem('sb_cal_mode') || 'MONTH', dark: localStorage.getItem('sb_cal_dark') !== '0', ym: todayManila().slice(0, 7), selDate: todayManila() };
+
+function getLocalCal(){
+  try { return JSON.parse(localStorage.getItem('sb_cal_cfg') || '{"activeUrl":"","list":[]}'); }
+  catch(e){ return { activeUrl:'', list:[] }; }
+}
+function setLocalCal(obj){
+  localStorage.setItem('sb_cal_cfg', JSON.stringify({ activeUrl: obj.activeUrl || '', list: obj.list || [] }));
+}
+
+function normalizeCalInput(raw){
+  let s = String(raw || '').trim();
+  if(!s) return { raw:'', type:'none', embedUrl:'' };
+  // Extract src="..." if full <iframe> HTML code was pasted
+  const mIframe = s.match(/src=["']([^"']+)["']/i);
+  if(mIframe) s = mIframe[1].replace(/&amp;/g, '&');
+  // Check if iCal (.ics) feed
+  if(/\.ics(\?|$)/i.test(s) || /\/ical\//i.test(s)) return { raw: s, type: 'ics', embedUrl: '' };
+  // Plain email address (e.g. user@gmail.com)
+  if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s)){
+    return { raw: s, type: 'embed', embedUrl: buildEmbedUrl(s) };
+  }
+  // Shareable link with ?cid=... (often base64 or email)
+  try {
+    const u = new URL(s);
+    const cid = u.searchParams.get('cid');
+    if(cid){
+      let dec = cid;
+      try { const b = atob(cid); if(b.includes('@')) dec = b; } catch(e){}
+      return { raw: s, type: 'embed', embedUrl: buildEmbedUrl(dec) };
+    }
+    if(u.pathname.includes('/embed')){
+      u.searchParams.set('ctz', 'Asia/Manila');
+      u.searchParams.set('mode', CAL.mode);
+      u.searchParams.set('showTitle', '0');
+      u.searchParams.set('showPrint', '0');
+      return { raw: s, type: 'embed', embedUrl: u.toString() };
+    }
+  } catch(e){}
+  return { raw: s, type: 'embed', embedUrl: s };
+}
+function buildEmbedUrl(src){
+  return `https://calendar.google.com/calendar/embed?src=${encodeURIComponent(src)}&ctz=Asia%2FManila&mode=${encodeURIComponent(CAL.mode)}&showTitle=0&showPrint=0&showCalendars=0`;
+}
+
+async function saveAndRunCal(url, label){
+  url = String(url || '').trim();
+  if(!url) return toast('Mag-paste muna ng Google Calendar URL o Gmail.');
+  const loc = getLocalCal();
+  loc.activeUrl = url;
+  const lbl = String(label || '').trim() || guessCalLabel(url, loc.list.length + 1);
+  const idx = loc.list.findIndex(x => x.url === url);
+  if(idx >= 0){ if(label) loc.list[idx].label = lbl; }
+  else loc.list = [{ label: lbl, url }, ...loc.list].slice(0, 10);
+  setLocalCal(loc);
+  try { const srv = await run('saveCalendar', url, label || lbl, ''); if(srv && srv.list) setLocalCal(srv); } catch(e){}
+  CAL.data = null;
+  closeModal();
+  toast('▶ Running Google Calendar…');
+  show('calendar');
+}
+function guessCalLabel(url, n){
+  const m = decodeURIComponent(url).match(/([a-zA-Z0-9._+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/);
+  return m ? m[1].split('@')[0] : ('Account ' + n);
+}
+async function runCalendarFromSettings(){
+  const b = $('#calRunBtn'); if(b){ b.disabled = true; b.textContent = 'Running…'; }
+  await saveAndRunCal($('#calUrlIn').value, $('#calLabelIn') ? $('#calLabelIn').value : '');
+}
+async function switchSavedCal(idx, fromModal){
+  const loc = getLocalCal();
+  const item = loc.list && loc.list[idx];
+  if(!item) return;
+  await saveAndRunCal(item.url, item.label);
+  if(fromModal) closeModal();
+}
+async function removeSavedCal(idx){
+  const loc = getLocalCal();
+  const item = loc.list && loc.list[idx];
+  if(!item || !confirm('Alisin ang "' + item.label + '" sa saved calendars?')) return;
+  loc.list.splice(idx, 1);
+  if(loc.activeUrl === item.url) loc.activeUrl = (loc.list[0] && loc.list[0].url) || '';
+  setLocalCal(loc);
+  try { const srv = await run('saveCalendar', '', '', item.url); if(srv && srv.list) setLocalCal(srv); } catch(e){}
+  CAL.data = null; loadCalendar();
+}
+
+async function loadCalendar(){
+  const el = $('#v-calendar');
+  el.innerHTML = '<h1>Calendar <small>google sync</small></h1>' + skeleton(4);
+  let loc = getLocalCal();
+  try {
+    const srv = await run('getCalendar', loc.activeUrl || '');
+    if(srv){
+      if(srv.activeUrl || (srv.list && srv.list.length)){
+        loc = { activeUrl: srv.activeUrl || loc.activeUrl, list: (srv.list && srv.list.length) ? srv.list : loc.list };
+        setLocalCal(loc);
+      }
+      CAL.data = srv;
+    }
+  } catch(e){
+    CAL.data = { activeUrl: loc.activeUrl, list: loc.list, isIcs: false, events: [] };
+  }
+  if(!S.dash){ try { S.dash = await run('getDashboard'); } catch(e){} }
+  if(S.view === 'calendar') renderCalendar();
+}
+
+function renderCalendar(){
+  const el = $('#v-calendar');
+  const loc = getLocalCal();
+  const activeUrl = (CAL.data && CAL.data.activeUrl) || loc.activeUrl || '';
+  const listAll = (CAL.data && CAL.data.list && CAL.data.list.length) ? CAL.data.list : (loc.list || []);
+
+  if(!activeUrl){
+    el.innerHTML = `<h1>Calendar <small>setup</small></h1>
+      <div class="card">
+        <div class="title" style="margin-bottom:6px">📅 Ikonekta ang Google Calendar Mo</div>
+        <div class="meta">Ilagay ang URL ng Google Calendar (puwede kang magpalit-palit ng account kahit kailan sa ⚙️ Settings → <b>RUN</b>):</div>
+        <label>Pangalan ng Account (Optional)</label>
+        <input type="text" id="calQuickLbl" placeholder="Hal. Personal / MMSC School / Asawa">
+        <label>Google Calendar URL, .ics Secret Link, o Gmail</label>
+        <div class="row">
+          <input type="url" id="calQuickUrl" placeholder="https://calendar.google.com/calendar/..." class="grow" onkeydown="if(event.key==='Enter')saveAndRunCal(this.value,$('#calQuickLbl').value)">
+          <button class="primary small" onclick="saveAndRunCal($('#calQuickUrl').value,$('#calQuickLbl').value)">▶ RUN</button>
+        </div>
+        <div class="meta" style="margin-top:10px">
+          💡 <b>Tip para kahit papalit-palit ng account:</b> Sa Google Calendar (PC) → ⚙️ <b>Settings</b> → click ang pangalan ng calendar mo sa kaliwa → mag-scroll sa <b>Integrate calendar</b> → kopyahin ang <b>Secret address in iCal format (.ics)</b> o <b>Public URL to this calendar</b>.
+        </div>
+      </div>`;
+    return;
+  }
+
+  const norm = normalizeCalInput(activeUrl);
+  const switcher = `<div class="chips" style="margin-bottom:8px">
+    ${listAll.map((it, i) => `<button class="chip ${it.url===activeUrl?'on':''}" onclick="switchSavedCal(${i})">📅 ${esc(it.label)}</button>`).join('')}
+    <button class="chip" onclick="openSettings()">⚙️ Palitan / + URL</button>
+    ${listAll.length ? `<button class="chip" onclick="removeSavedCal(${Math.max(0, listAll.findIndex(x=>x.url===activeUrl))})" title="Remove current">✕</button>` : ''}
+  </div>`;
+
+  if(norm.type === 'ics'){
+    renderIcsCalendar(el, switcher, CAL.data || { events:[] });
+    return;
+  }
+
+  // Embed mode (Month / Week / Schedule + Dark HUD filter toggle)
+  const modes = { MONTH:'Month', WEEK:'Week', AGENDA:'Schedule' };
+  el.innerHTML = `<h1>Calendar <small>live view</small></h1>
+    ${switcher}
+    <div class="row" style="margin-bottom:10px;flex-wrap:wrap;gap:6px">
+      <div class="chips" style="padding:0;flex:1">
+        ${Object.keys(modes).map(m => `<button class="chip ${CAL.mode===m?'on':''}" onclick="setCalMode('${m}')">${modes[m]}</button>`).join('')}
+      </div>
+      <button class="chip" onclick="toggleCalDark()">${CAL.dark ? '☀️ Light' : '🌙 Dark HUD'}</button>
+    </div>
+    <div class="cal-frame-wrap">
+      <iframe class="cal-frame ${CAL.dark ? 'dark' : ''}" src="${esc(norm.embedUrl)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+    <div class="meta" style="margin-top:8px">Kung may nakalagay na <i>"Events from one or more calendars could not be shown"</i>, i-on ang <b>Make available to public</b> sa Google Calendar settings O gamitin ang <b>Secret address in iCal format (.ics)</b> sa ⚙️ Settings → RUN para gumana kahit private at kahit anong account!</div>`;
+}
+
+function setCalMode(m){ CAL.mode = m; localStorage.setItem('sb_cal_mode', m); renderCalendar(); }
+function toggleCalDark(){ CAL.dark = !CAL.dark; localStorage.setItem('sb_cal_dark', CAL.dark ? '1' : '0'); renderCalendar(); }
+function shiftCalMonth(delta){
+  const [y, m] = CAL.ym.split('-').map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  CAL.ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  renderCalendar();
+}
+
+function renderIcsCalendar(el, switcher, data){
+  const evs = (data && data.events) || [];
+  const tasks = [];
+  if(S.dash){ tasks.push(...S.dash.overdue, ...S.dash.dueToday, ...S.dash.waiting, ...S.dash.upcoming); }
+  const seenT = new Set();
+  const uniqTasks = tasks.filter(t => t.dueDate && !seenT.has(t.id) && seenT.add(t.id));
+
+  const [yr, mo] = CAL.ym.split('-').map(Number);
+  const monthLabel = new Date(yr, mo - 1, 1).toLocaleDateString('en-US', { month:'long', year:'numeric' });
+  const firstDow = new Date(yr, mo - 1, 1).getDay();
+  const daysInMo = new Date(yr, mo, 0).getDate();
+  const today = todayManila();
+
+  const evByDay = {}, tkByDay = {};
+  evs.forEach(e => { (evByDay[e.date] = evByDay[e.date] || []).push(e); });
+  uniqTasks.forEach(t => { (tkByDay[t.dueDate] = tkByDay[t.dueDate] || []).push(t); });
+
+  const cells = [];
+  for(let i = 0; i < firstDow; i++) cells.push('<div class="cal-day dim"></div>');
+  for(let d = 1; d <= daysInMo; d++){
+    const ymd = `${yr}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const ec = (evByDay[ymd] || []).length, tc = (tkByDay[ymd] || []).length;
+    const dots = (ec ? '<span class="cal-dot"></span>'.repeat(Math.min(3, ec)) : '') +
+                 (tc ? '<span class="cal-dot task"></span>'.repeat(Math.min(2, tc)) : '');
+    cells.push(`<div class="cal-day ${ymd===today?'today':''} ${ymd===CAL.selDate?'sel':''}" onclick="CAL.selDate='${ymd}';renderCalendar()">
+      <span class="dn">${d}</span><div class="cal-dots">${dots}</div></div>`);
+  }
+
+  const dayEvs = evByDay[CAL.selDate] || [];
+  const dayTks = tkByDay[CAL.selDate] || [];
+  const upcoming = evs.filter(e => e.date >= today).slice(0, 12);
+
+  el.innerHTML = `<h1>Calendar <small>${evs.length} events</small></h1>
+    ${switcher}
+    ${data.icsError ? `<div class="dup">⚠️ ${esc(data.icsError)}</div>` : ''}
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <button class="small ghost" onclick="shiftCalMonth(-1)">◀</button>
+        <div class="title mono">${esc(monthLabel.toUpperCase())}</div>
+        <button class="small ghost" onclick="shiftCalMonth(1)">▶</button>
+      </div>
+      <div class="cal-grid">
+        ${['SUN','MON','TUE','WED','THU','FRI','SAT'].map(w => `<div class="cal-dow">${w}</div>`).join('')}
+        ${cells.join('')}
+      </div>
+      <div class="meta" style="margin-top:10px"><span class="cal-dot" style="display:inline-block"></span> Google Calendar &nbsp; <span class="cal-dot task" style="display:inline-block"></span> Second Brain Tasks</div>
+    </div>
+    <h2>${fmtDate(CAL.selDate)} <span class="n">${dayEvs.length + dayTks.length}</span></h2>
+    ${dayEvs.map(e => `<div class="card"><div class="title">${esc(e.title)}</div>
+      <div class="meta"><span class="badge">${e.allDay ? 'ALL DAY' : esc(e.time + (e.endTime ? '–' + e.endTime : ''))}</span>${e.location ? '📍 ' + esc(e.location) : ''}</div></div>`).join('')}
+    ${dayTks.map(t => taskRow(t, { verify: t.kind === 'delegated' })).join('')}
+    ${(!dayEvs.length && !dayTks.length) ? '<div class="empty">Walang schedule sa araw na ito.</div>' : ''}
+    <h2>Upcoming sa Calendar <span class="n">${upcoming.length}</span></h2>
+    ${list(upcoming, e => `<div class="card"><div class="title">${esc(e.title)}</div>
+      <div class="meta"><span class="badge">${fmtDate(e.date)}</span>${e.allDay ? '<span class="badge ok">all day</span>' : `<span class="badge vi">${esc(e.time)}</span>`}${e.location ? esc(e.location) : ''}</div></div>`, 'Walang upcoming events.')}`;
 }
 async function shareMagicLink(){
   const base = location.origin + location.pathname;
@@ -944,7 +1191,7 @@ async function handleShared(){
   const q = new URLSearchParams(location.search);
   const go = q.get('go');
   if(q.has('shared') || go) history.replaceState(null, '', location.pathname);
-  if(!q.has('shared')){ if(go && ['capture','ask','waiting','notes'].indexOf(go) >= 0){ show(go); return true; } return false; }
+  if(!q.has('shared')){ if(go && ['capture','calendar','ask','waiting','notes'].indexOf(go) >= 0){ show(go); return true; } return false; }
   try {
     const c = await caches.open('sb-share');
     const tr = await c.match('shared-text'), fr = await c.match('shared-file');
