@@ -139,6 +139,13 @@
   .gear .ic { width:20px; height:20px; }
   body.nocfg nav, body.nocfg .gear { display:none; }
   .install { border-color:rgba(34,211,238,.35); }
+  .pinbox { max-width:340px; margin:12px auto 0; text-align:center; }
+  .pindots { display:flex; justify-content:center; gap:14px; margin:14px 0 20px; height:22px; align-items:center; }
+  .pindot { width:14px; height:14px; border-radius:50%; border:2px solid var(--line2); background:var(--bg2); transition:transform .12s, background .12s; }
+  .pindot.on { background:var(--cy); border-color:var(--cy); box-shadow:0 0 10px rgba(34,211,238,.6); transform:scale(1.15); }
+  .numpad { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .numpad button { height:58px; font:700 22px var(--mono); border-radius:16px; background:var(--card2); color:var(--ink); border:1px solid var(--line); }
+  .numpad button:active { background:var(--pri-soft); border-color:var(--cy); }
   button, nav, .chip, .stat { -webkit-user-select:none; user-select:none; }
   .proc { text-align:center; padding:34px 16px; }
   .proc .orb { width:84px; height:84px; }
@@ -232,9 +239,9 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ===================== config & server API ===================== */
-const APP_VERSION = 'v3.0';
+const APP_VERSION = 'v3.1';
 const CFG0 = window.SB_CONFIG || {};
-const cfg = () => ({ url: localStorage.getItem('sb_url') || CFG0.API_URL || '', key: localStorage.getItem('sb_key') || '', user: localStorage.getItem('sb_user') || '' });
+const cfg = () => ({ url: CFG0.API_URL || localStorage.getItem('sb_url') || '', key: localStorage.getItem('sb_key') || '', user: localStorage.getItem('sb_user') || '' });
 async function run(fn, ...args){
   const c = cfg();
   if(!c.url || !c.key){ show('setup'); throw new Error('Hindi pa naka-connect.'); }
@@ -753,43 +760,108 @@ function quickAsk(i){ $('#askQ').value = QUICK[i]; doAsk(); }async function doAs
   entry.pending = false; if(S.view === 'ask') renderAsk();
 }
 
-/* ===================== SETUP / CONNECT ===================== */
+/* ===================== SETUP / PIN CONNECT ===================== */
+let pinBuf = '';
 function renderSetup(){
-  const c = cfg();
-  $('#v-setup').innerHTML = `<div class="hello"><div class="greet">Welcome 👋</div><div class="sub mono">CONNECT YOUR SECOND BRAIN</div></div>
-    <div class="card">
-      <div class="${CFG0.API_URL ? 'hidden' : ''}"><label style="margin-top:0">API URL (Apps Script /exec)</label>
-        <input type="url" id="cfgUrl" inputmode="url" autocomplete="off" autocapitalize="off" value="${esc(c.url)}" placeholder="https://script.google.com/…/exec"></div>
-      <label>Access key</label>
-      <input type="password" id="cfgKey" autocomplete="current-password" autocapitalize="off" placeholder="sb-…">
-      <div class="bar"><button class="primary" id="cfgBtn" onclick="connect()">${ICON.bolt} Connect</button></div>
+  pinBuf = '';
+  const c = cfg(), hasUrl = !!CFG0.API_URL;
+  $('#v-setup').innerHTML = `<div class="hello" style="text-align:center"><div class="greet">Welcome 👋</div><div class="sub mono">ENTER YOUR PIN CODE</div></div>
+    <div class="card pinbox">
+      <div class="${hasUrl ? 'hidden' : ''}" style="text-align:left;margin-bottom:14px">
+        <label style="margin-top:0">API URL (Apps Script /exec)</label>
+        <input type="url" id="cfgUrl" inputmode="url" autocomplete="off" autocapitalize="off" value="${esc(c.url)}" placeholder="https://script.google.com/…/exec">
+      </div>
+      <div class="pindots" id="pinDots">${[0,1,2,3].map(() => '<span class="pindot"></span>').join('')}</div>
+      <div class="numpad" id="numPad">
+        ${[1,2,3,4,5,6,7,8,9].map(n => `<button type="button" onclick="tapPin('${n}')">${n}</button>`).join('')}
+        <button type="button" class="ghost" style="font-size:13px" onclick="toggleManualPin()">ABC</button>
+        <button type="button" onclick="tapPin('0')">0</button>
+        <button type="button" class="ghost" onclick="backPin()">⌫</button>
+      </div>
+      <div id="manualPinBox" class="hidden" style="margin-top:12px">
+        <input type="password" id="cfgKey" placeholder="PIN o Access Key" onkeydown="if(event.key==='Enter')connect(this.value)">
+        <div class="bar"><button class="primary" id="cfgBtn" onclick="connect($('#cfgKey').value)">${ICON.bolt} Unlock</button></div>
+      </div>
+      <div id="pinSpin" class="hidden" style="margin-top:14px"><span class="spinner"></span>Unlocking…</div>
     </div>
-    <div class="meta">Makukuha ang API URL at access key sa Apps Script: piliin ang <b>makeAccessKeys</b> → Run → tingnan ang Execution log.</div>`;
+    <div class="meta" style="text-align:center;margin-top:12px">Isang beses lang ito sa phone mo — kusang naka-save pagkapasok.</div>`;
 }
-async function connect(){
-  const url = (CFG0.API_URL || $('#cfgUrl').value).trim(), key = $('#cfgKey').value.trim();
+function paintPinDots(){
+  const dots = document.querySelectorAll('#pinDots .pindot');
+  dots.forEach((d, i) => d.classList.toggle('on', i < pinBuf.length));
+}
+function tapPin(d){
+  if(S.busy || pinBuf.length >= 4) return;
+  buzz(); pinBuf += d; paintPinDots();
+  if(pinBuf.length === 4) setTimeout(() => connect(pinBuf), 120);
+}
+function backPin(){ if(S.busy) return; pinBuf = pinBuf.slice(0, -1); paintPinDots(); }
+function toggleManualPin(){
+  $('#manualPinBox').classList.toggle('hidden');
+  const inp = $('#cfgKey'); if(inp && !$('#manualPinBox').classList.contains('hidden')) inp.focus();
+}
+document.addEventListener('keydown', e => {
+  if(S.view !== 'setup' || !$('#manualPinBox') || !$('#manualPinBox').classList.contains('hidden')) return;
+  if(/^[0-9]$/.test(e.key)) tapPin(e.key);
+  else if(e.key === 'Backspace') backPin();
+});
+async function connect(rawKey){
+  const url = (CFG0.API_URL || ($('#cfgUrl') && $('#cfgUrl').value) || '').trim();
+  const key = String(rawKey || '').trim();
   if(!/^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[^/]+\/exec$/.test(url))
-    return toast(/\/dev$/.test(url) ? 'Gamitin ang URL na nagtatapos sa /exec, hindi /dev.' : 'Mali ang API URL — dapat nagtatapos sa /exec.');
-  if(key.length < 20) return toast('Mali ang access key.');
-  const b = $('#cfgBtn'); b.disabled = true; b.innerHTML = '<span class="spinner"></span>Connecting…';
+    return toast('Mali ang API URL — dapat nagtatapos sa /exec.');
+  if(key.length < 4){ pinBuf = ''; paintPinDots(); return toast('Ilagay ang 4-digit PIN.'); }
+  S.busy = true;
+  const sp = $('#pinSpin'), np = $('#numPad'), b = $('#cfgBtn');
+  if(sp) sp.classList.remove('hidden'); if(np) np.style.opacity = '.4'; if(b) b.disabled = true;
   localStorage.setItem('sb_url', url); localStorage.setItem('sb_key', key);
-  try { const r = await run('hello'); localStorage.setItem('sb_user', r.user); toast('✓ Connected bilang ' + r.user); buzz(); show('today'); }
-  catch(e){ localStorage.removeItem('sb_key'); fail(e); const bb = $('#cfgBtn'); if(bb){ bb.disabled = false; bb.innerHTML = ICON.bolt + ' Connect'; } }
+  try {
+    const r = await run('hello');
+    localStorage.setItem('sb_user', r.user);
+    S.busy = false; toast('✓ Welcome!'); buzz(); show('today');
+  } catch(e){
+    S.busy = false; localStorage.removeItem('sb_key'); pinBuf = ''; paintPinDots();
+    if(sp) sp.classList.add('hidden'); if(np) np.style.opacity = '1'; if(b) b.disabled = false;
+    fail(e);
+  }
 }
 function openSettings(){
   const c = cfg(), lang = localStorage.getItem('sb_lang') || 'fil-PH';
   modal(`<h2 style="margin-top:0">Settings</h2>
     <label>Naka-connect bilang</label><div class="mono">${esc(c.user || '—')}</div>
-    <label>Server</label><div class="meta mono" style="word-break:break-all">${esc(c.url.replace(/^https:\/\/script\.google\.com/, '…'))}</div>
+    <label>I-share sa Asawa (1-Tap Magic Link)</label>
+    <div class="bar" style="margin-top:6px"><button class="primary small" onclick="shareMagicLink()">🔗 Copy 1-Tap Login Link</button></div>
+    <div class="meta">Kapag binuksan niya ang link na ito sa Chrome, deretso pasok na siya agad nang walang ita-type!</div>
+    <label>Palitan ang PIN Code</label>
+    <div class="row" style="margin-top:6px">
+      <input type="text" id="newPinIn" inputmode="numeric" maxlength="20" placeholder="Bagong 4-digit PIN (hal. 2580)" class="grow">
+      <button class="small" onclick="saveNewPin()">Save PIN</button>
+    </div>
     <label>Dictation language</label>
     <select onchange="localStorage.setItem('sb_lang', this.value)">${opt(['fil-PH','en-PH','en-US'], lang, {'fil-PH':'Filipino / Taglish','en-PH':'English (Philippines)','en-US':'English (US)'})}</select>
     ${installEvt && !isStandalone() ? `<div class="bar"><button class="primary" onclick="doInstall()">📲 I-install sa home screen</button></div>` : ''}
-    <div class="bar"><button class="small" onclick="location.reload()">↻ Reload app</button><button class="danger small" onclick="disconnect()">Disconnect</button></div>
+    <div class="bar"><button class="small" onclick="location.reload()">↻ Reload app</button><button class="danger small" onclick="disconnect()">Lock / Logout</button></div>
     <div class="meta mono" style="margin-top:12px">SECOND BRAIN ${APP_VERSION}</div>
     <div class="bar"><button class="ghost" onclick="closeModal()">Close</button></div>`);
 }
+async function shareMagicLink(){
+  const base = location.origin + location.pathname;
+  const link = base + '#pin=' + encodeURIComponent(cfg().key);
+  try { await navigator.clipboard.writeText(link); toast('✓ Nakopya ang 1-Tap Link! I-send sa asawa at buksan sa Chrome.'); }
+  catch(e){ prompt('Kopyahin ang 1-Tap Link na ito:', link); }
+}
+async function saveNewPin(){
+  const np = ($('#newPinIn').value || '').trim();
+  if(np.length < 4) return toast('Dapat kahit 4 digits o characters ang PIN.');
+  try {
+    await run('changePin', np);
+    localStorage.setItem('sb_key', np);
+    $('#newPinIn').value = '';
+    toast('✓ Napalitan na ang PIN!');
+  } catch(e){ fail(e); }
+}
 function disconnect(){
-  if(!confirm('I-disconnect ang phone na ito? Kailangan mong ilagay ulit ang access key.')) return;
+  if(!confirm('I-lock ang app sa phone na ito? Kailangan ulit ng PIN sa susunod na bukas.')) return;
   localStorage.removeItem('sb_key'); localStorage.removeItem('sb_user'); closeModal(); S.dash = null; S.lib = null; S.askLog = []; show('setup');
 }
 
@@ -868,6 +940,16 @@ document.addEventListener('visibilitychange', () => {
 });
 if('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 async function boot(){
+  // Check for 1-Tap Magic Link (#pin=xxxx)
+  if(location.hash && location.hash.indexOf('pin=') >= 0){
+    const hp = new URLSearchParams(location.hash.slice(1)).get('pin');
+    history.replaceState(null, '', location.pathname + location.search);
+    if(hp && CFG0.API_URL){
+      localStorage.setItem('sb_url', CFG0.API_URL);
+      localStorage.setItem('sb_key', hp);
+    }
+  }
+  if(CFG0.API_URL) localStorage.setItem('sb_url', CFG0.API_URL);
   if(!cfg().url || !cfg().key) return show('setup');
   if(!(await handleShared())) show('today');
 }
